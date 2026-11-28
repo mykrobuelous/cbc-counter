@@ -33,14 +33,14 @@ import {
 } from 'lucide-react';
 
 // 🧩 COMPONENTS
-import CF_ResultCard from './CF_ResultCard';
+import CF_ResultRow from './CF_ResultRow';
 
 // 🧾 TYPES
 import type { FormattedResult, PanelResult } from './types/labTypes';
 import { toPlainText } from './utils/labFormatter';
 
 /* ===================================================================== */
-/*🧩 CF_RESULTS PANEL - One card grid per lab panel, and a Copy button for all*/
+/*🧩 CF_RESULTS PANEL - One results table per lab panel, and a Copy button for all*/
 
 interface Props {
     panels: PanelResult[] | null;
@@ -185,7 +185,7 @@ const getIcon = (result: FormattedResult): LucideIcon =>
 const COPIED_DURATION_MS = 2000;
 
 const EMPTY_STATE_CLASS =
-    'rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500';
+    'rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500';
 
 const CF_ResultsPanel: React.FC<Props> = ({ panels, className }) => {
     const [copied, setCopied] = useState(false);
@@ -210,12 +210,12 @@ const CF_ResultsPanel: React.FC<Props> = ({ panels, className }) => {
     return (
         <section className={twMerge('flex flex-col gap-4', className)}>
             <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm text-zinc-400">Results</h2>
+                <h2 className="text-base font-semibold text-slate-800">Results</h2>
                 <button
                     type="button"
                     onClick={handleCopy}
                     disabled={!hasResults}
-                    className="flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-900 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {copied ? <Check size={16} className="text-green-hue" /> : <Copy size={16} />}
                     {copied ? 'Copied!' : 'Copy Results'}
@@ -233,25 +233,45 @@ const CF_ResultsPanel: React.FC<Props> = ({ panels, className }) => {
             ) : (
                 panels.map((panel) => (
                     <div key={panel.id} className="flex flex-col gap-2">
-                        <h3 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">
+                        <h3 className="text-xs font-semibold tracking-wide text-blue-700 uppercase">
                             {panel.title}
                         </h3>
-                        <div className="grid grid-cols-2 gap-2 transition-opacity duration-300 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 starting:opacity-0">
-                            {panel.results.map((result) => (
-                                <CF_ResultCard
-                                    key={result.key}
-                                    icon={getIcon(result)}
-                                    label={
-                                        result.group
-                                            ? `${result.group} ${result.label}`
-                                            : result.label
-                                    }
-                                    value={result.value}
-                                    indicator={result.indicator}
-                                    status={result.status}
-                                    wide={result.wide}
-                                />
-                            ))}
+                        <div className="overflow-hidden rounded-xl border border-slate-200 transition-opacity duration-300 starting:opacity-0">
+                            <table className="w-full text-sm">
+                                <thead className="bg-slate-50 text-xs text-slate-500">
+                                    <tr>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2 text-left font-medium sm:px-4"
+                                        >
+                                            Test
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2 text-right font-medium sm:px-4"
+                                        >
+                                            Result
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {panel.results.map((result) => (
+                                        <CF_ResultRow
+                                            key={result.key}
+                                            icon={getIcon(result)}
+                                            label={
+                                                result.group
+                                                    ? `${result.group} ${result.label}`
+                                                    : result.label
+                                            }
+                                            value={result.value}
+                                            indicator={result.indicator}
+                                            status={result.status}
+                                            wide={result.wide}
+                                        />
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 ))

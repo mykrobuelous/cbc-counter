@@ -15,9 +15,9 @@ interface Props {
 }
 
 const FIELD_CLASS =
-    'text-primary-text h-10 w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 text-sm placeholder:text-zinc-600 focus:border-zinc-600 focus:outline-none';
+    'text-primary-text h-10 w-full rounded-lg border border-slate-300 bg-slate-50 px-3 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 focus:outline-none';
 
-const LABEL_CLASS = 'text-xs text-zinc-400';
+const LABEL_CLASS = 'text-xs font-medium text-slate-600';
 
 type NumberField = Exclude<keyof PatientInfo, 'sex'>;
 
@@ -63,22 +63,22 @@ const CF_PatientInfo: React.FC<Props> = ({ value, onChange, className }) => {
                         className={twMerge(
                             FIELD_CLASS,
                             'appearance-none pr-9',
-                            value.sex === '' && 'text-zinc-600'
+                            value.sex === '' && 'text-slate-400'
                         )}
                     >
-                        <option value="" className="bg-zinc-900 text-zinc-400">
+                        <option value="" className="bg-white text-slate-400">
                             Select
                         </option>
-                        <option value="male" className="text-primary-text bg-zinc-900">
+                        <option value="male" className="text-primary-text bg-white">
                             Male
                         </option>
-                        <option value="female" className="text-primary-text bg-zinc-900">
+                        <option value="female" className="text-primary-text bg-white">
                             Female
                         </option>
                     </select>
                     <ChevronDown
                         size={16}
-                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500"
+                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-slate-400"
                     />
                 </div>
             </div>

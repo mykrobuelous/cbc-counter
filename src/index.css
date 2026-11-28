@@ -3,16 +3,16 @@
 /* @import "./shared/styles/utilStyles.css"; */
 
 @theme {
-	--color-background: #09090b;
-	--color-primary-text: #ffffff;
+	--color-background: #f1f6fc;
+	--color-primary-text: #0f172a;
 	--color-gray-hue: #3f3f46;
-	--color-green-hue: #34d399;
-	--color-blue-hue: #38bdf8;
+	--color-green-hue: #16a34a;
+	--color-blue-hue: #1d4ed8;
 	--color-pink-hue: #a78bfa;
 	--color-orange-hue: #f97316;
 	--color-purple-hue: #e879f9;
 	--color-rose-hue: #fb7185;
-	--color-red-hue: #f43f5e;
+	--color-red-hue: #dc2626;
 	--color-yellow-hue: #fbbf24;
 }
 
@@ -45,7 +45,7 @@
 
 	/* Body Titles */
 	body {
-		@apply text-white;
+		@apply text-primary-text;
 		font-family: "Inter", sans-serif;
 	}
 }
