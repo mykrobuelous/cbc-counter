@@ -3,15 +3,32 @@ import { useEffect, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 import {
     Activity,
+    Beaker,
+    Bone,
     Calculator,
     Check,
     CircleDot,
     Copy,
     Droplet,
     Droplets,
+    FlaskConical,
     Layers,
     Percent,
     Shield,
+    Sun,
+    TestTube,
+    Wind,
+    Bug,
+    Candy,
+    HeartPulse,
+    Microscope,
+    Palette,
+    ShieldCheck,
+    TestTubes,
+    Timer,
+    Stethoscope,
+    Thermometer,
+    Zap,
     type LucideIcon,
 } from 'lucide-react';
 
@@ -19,34 +36,160 @@ import {
 import CF_ResultCard from './CF_ResultCard';
 
 // 🧾 TYPES
-import type { CBCOutputKey, FormattedResult } from './types/cbcTypes';
-import { toPlainText } from './utils/cbcParser';
+import type { FormattedResult, PanelResult } from './types/labTypes';
+import { toPlainText } from './utils/labFormatter';
 
 /* ===================================================================== */
-/*🧩 CF_RESULTS PANEL - Result cards grid and Copy button*/
+/*🧩 CF_RESULTS PANEL - One card grid per lab panel, and a Copy button for all*/
 
 interface Props {
-    results: FormattedResult[] | null;
+    panels: PanelResult[] | null;
     className?: string;
 }
 
-const ICONS: Record<CBCOutputKey, LucideIcon> = {
+/** Icons for lab values. Calculated values always use the Calculator icon. */
+const ICONS: Partial<Record<string, LucideIcon>> = {
+    // CBC
     wbc: Shield,
     hgb: Droplet,
     mcv: CircleDot,
     mch: Layers,
     mchc: Droplets,
-    mentzer: Calculator,
     hct: Activity,
     plt: Layers,
     neutPct: Percent,
     lymphPct: Percent,
+    // Kidney
+    crea: TestTube,
+    bun: TestTube,
+    bua: TestTube,
+    // Electrolytes
+    na: Zap,
+    k: Zap,
+    cl: Zap,
+    co2: Wind,
+    mg: Zap,
+    ip: Zap,
+    // Calcium
+    ica: Bone,
+    tca: Bone,
+    // Liver
+    alt: FlaskConical,
+    ast: FlaskConical,
+    alp: FlaskConical,
+    ggt: FlaskConical,
+    tb: Sun,
+    db: Sun,
+    ib: Sun,
+    // Proteins
+    tp: Layers,
+    alb: Layers,
+    glob: Layers,
+    agRatio: Percent,
+    // Pancreas and others
+    amylase: Beaker,
+    lipase: Beaker,
+    nh3: Wind,
+    // Glucose and lipids
+    rbs: Candy,
+    fbs: Candy,
+    ketones: Candy,
+    hba1c: Candy,
+    totalChol: HeartPulse,
+    tag: HeartPulse,
+    hdl: HeartPulse,
+    ldl: HeartPulse,
+    vldl: HeartPulse,
+    // Thyroid, iron, inflammation, cardiac
+    tsh: Activity,
+    ft4: Activity,
+    ft3: Activity,
+    ferritin: Droplet,
+    iron: Droplet,
+    tibc: Droplet,
+    uibc: Droplet,
+    retic: CircleDot,
+    bnp: HeartPulse,
+    tropI: HeartPulse,
+    totalCk: HeartPulse,
+    // Serology and markers
+    sarsCov2: Bug,
+    fluA: Bug,
+    fluB: Bug,
+    dengueNs1: Bug,
+    dengueIgm: Bug,
+    dengueIgg: Bug,
+    antiHavIgm: ShieldCheck,
+    hbsag: ShieldCheck,
+    antiHbs: ShieldCheck,
+    antiHbcTotal: ShieldCheck,
+    antiHbcIgm: ShieldCheck,
+    hbeag: ShieldCheck,
+    antiHbe: ShieldCheck,
+    antiHcv: ShieldCheck,
+    hcv: ShieldCheck,
+    bloodType: Droplets,
+    // Coagulation
+    pt: Timer,
+    ptActivity: Timer,
+    inr: Timer,
+    aptt: Timer,
+    fibrinogen: Timer,
+    bleedingTime: Timer,
+    // Urinalysis
+    color: Palette,
+    transparency: Palette,
+    ph: TestTubes,
+    sg: TestTubes,
+    uaProtein: TestTubes,
+    uaGlucose: TestTubes,
+    leukocytes: TestTubes,
+    uaBlood: TestTubes,
+    uaRbc: Microscope,
+    uaWbc: Microscope,
+    bacteria: Microscope,
+    sec: Microscope,
+    // Stool exam
+    stoolColor: Palette,
+    consistency: Palette,
+    seRbc: Microscope,
+    seWbc: Microscope,
+    seBacteria: Microscope,
+    yeast: Microscope,
+    // Blood gas
+    abgPh: TestTubes,
+    hco3: Wind,
+    pco2: Wind,
+    tco2: Wind,
+    po2: Wind,
+    so2: Wind,
+    fio2: Wind,
+    be: Wind,
+    temp: Thermometer,
+    lactate: Beaker,
+    abgIca: Bone,
+    abgNa: Zap,
+    abgK: Zap,
 };
+
+/** Icons for calculated values that aren't plain numbers. */
+const CALCULATED_ICONS: Partial<Record<string, LucideIcon>> = {
+    abgInterpretation: Stethoscope,
+};
+
+const getIcon = (result: FormattedResult): LucideIcon =>
+    result.calculated
+        ? (CALCULATED_ICONS[result.key] ?? Calculator)
+        : (ICONS[result.key] ?? FlaskConical);
 
 const COPIED_DURATION_MS = 2000;
 
-const CF_ResultsPanel: React.FC<Props> = ({ results, className }) => {
+const EMPTY_STATE_CLASS =
+    'rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500';
+
+const CF_ResultsPanel: React.FC<Props> = ({ panels, className }) => {
     const [copied, setCopied] = useState(false);
+    const hasResults = !!panels?.length;
 
     useEffect(() => {
         if (!copied) return;
@@ -55,9 +198,9 @@ const CF_ResultsPanel: React.FC<Props> = ({ results, className }) => {
     }, [copied]);
 
     const handleCopy = async () => {
-        if (!results?.length) return;
+        if (!panels?.length) return;
         try {
-            await navigator.clipboard.writeText(toPlainText(results));
+            await navigator.clipboard.writeText(toPlainText(panels));
             setCopied(true);
         } catch {
             setCopied(false);
@@ -65,13 +208,13 @@ const CF_ResultsPanel: React.FC<Props> = ({ results, className }) => {
     };
 
     return (
-        <section className={twMerge('flex flex-col gap-3', className)}>
+        <section className={twMerge('flex flex-col gap-4', className)}>
             <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm text-zinc-400">CBC</h2>
+                <h2 className="text-sm text-zinc-400">Results</h2>
                 <button
                     type="button"
                     onClick={handleCopy}
-                    disabled={!results?.length}
+                    disabled={!hasResults}
                     className="flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 transition-colors hover:bg-zinc-900 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                     {copied ? <Check size={16} className="text-green-hue" /> : <Copy size={16} />}
@@ -79,27 +222,39 @@ const CF_ResultsPanel: React.FC<Props> = ({ results, className }) => {
                 </button>
             </div>
 
-            {results && results.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
-                    No recognized CBC results found in the pasted text.
-                </p>
-            ) : results ? (
-                <div className="grid grid-cols-2 gap-2 transition-opacity duration-300 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 starting:opacity-0">
-                    {results.map((result) => (
-                        <CF_ResultCard
-                            key={result.key}
-                            icon={ICONS[result.key]}
-                            label={result.label}
-                            value={result.value}
-                            indicator={result.indicator}
-                            status={result.status}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+            {panels === null ? (
+                <p className={EMPTY_STATE_CLASS}>
                     Paste lab results above and press Calculate Data.
                 </p>
+            ) : panels.length === 0 ? (
+                <p className={EMPTY_STATE_CLASS}>
+                    No recognized lab results found in the pasted text.
+                </p>
+            ) : (
+                panels.map((panel) => (
+                    <div key={panel.id} className="flex flex-col gap-2">
+                        <h3 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">
+                            {panel.title}
+                        </h3>
+                        <div className="grid grid-cols-2 gap-2 transition-opacity duration-300 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 starting:opacity-0">
+                            {panel.results.map((result) => (
+                                <CF_ResultCard
+                                    key={result.key}
+                                    icon={getIcon(result)}
+                                    label={
+                                        result.group
+                                            ? `${result.group} ${result.label}`
+                                            : result.label
+                                    }
+                                    value={result.value}
+                                    indicator={result.indicator}
+                                    status={result.status}
+                                    wide={result.wide}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))
             )}
         </section>
     );

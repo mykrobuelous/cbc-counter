@@ -3,7 +3,7 @@ import { twMerge } from 'tailwind-merge';
 import type { LucideIcon } from 'lucide-react';
 
 // 🧾 TYPES
-import type { RangeStatus } from './types/cbcTypes';
+import type { RangeStatus } from './types/labTypes';
 
 /* ===================================================================== */
 /*🧩 CF_RESULT CARD - One lab value with its icon and label*/
@@ -14,6 +14,8 @@ interface Props {
     value: string;
     indicator?: string;
     status?: RangeStatus;
+    /** Spans the whole grid row with smaller text, for long text such as an interpretation. */
+    wide?: boolean;
     className?: string;
 }
 
@@ -30,6 +32,7 @@ const CF_ResultCard: React.FC<Props> = ({
     value,
     indicator = '',
     status = 'unknown',
+    wide = false,
     className,
 }) => {
     // Only color the value when an indicator is shown, so the card matches the copied text
@@ -39,6 +42,7 @@ const CF_ResultCard: React.FC<Props> = ({
         <div
             className={twMerge(
                 'flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 p-2.5 sm:gap-3 sm:p-3',
+                wide && 'col-span-full',
                 className
             )}
         >
@@ -48,7 +52,8 @@ const CF_ResultCard: React.FC<Props> = ({
             <div className="flex min-w-0 flex-col">
                 <span
                     className={twMerge(
-                        'text-base leading-tight font-semibold break-all sm:text-xl',
+                        'text-base leading-tight font-semibold wrap-anywhere sm:text-xl',
+                        wide && 'text-sm leading-snug font-normal sm:text-sm',
                         valueColor
                     )}
                 >
